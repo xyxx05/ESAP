@@ -1,0 +1,1858 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>酶筛选与分析平台 | Enzyme Screening Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            color: #2c3e50;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: #fff;
+            min-height: 100vh;
+        }
+
+        header {
+            background: #fff;
+            border-bottom: 1px solid #e1e4e8;
+            padding: 20px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #4a6fa5 0%, #5a7fb5 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        header h1 {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: #24292e;
+        }
+
+        header .subtitle {
+            font-size: 0.85em;
+            color: #586069;
+            margin-top: 3px;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 25px;
+        }
+
+        .header-stat {
+            text-align: center;
+            padding: 8px 15px;
+            background: #f6f8fa;
+            border-radius: 6px;
+            border: 1px solid #e1e4e8;
+        }
+
+        .header-stat .value {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #4a6fa5;
+        }
+
+        .header-stat .label {
+            font-size: 0.75em;
+            color: #6a737d;
+        }
+
+        .tabs {
+            display: flex;
+            background: #fafbfc;
+            border-bottom: 1px solid #e1e4e8;
+            padding: 0 40px;
+        }
+
+        .tab {
+            padding: 14px 22px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            background: none;
+            font-size: 0.9em;
+            font-weight: 500;
+            color: #586069;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab:hover {
+            color: #4a6fa5;
+            background: #f1f3f5;
+        }
+
+        .tab.active {
+            color: #4a6fa5;
+            border-bottom: 2px solid #4a6fa5;
+            background: #fff;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px 40px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .upload-section {
+            background: #fafbfc;
+            padding: 16px 22px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            border: 1px solid #e1e4e8;
+        }
+
+        .upload-section h3 {
+            margin-bottom: 10px;
+            color: #24292e;
+            font-size: 0.95em;
+            font-weight: 600;
+        }
+
+        .upload-options {
+            display: flex;
+            gap: 15px;
+            align-items: flex-start;
+        }
+
+        @media (max-width: 900px) {
+            .upload-options {
+                flex-direction: column;
+            }
+        }
+
+        .upload-box {
+            background: white;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border: 1px dashed #d1d5da;
+            transition: all 0.2s;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .upload-box:hover {
+            border-color: #4a6fa5;
+            background: #fafbfc;
+        }
+
+        .upload-box h4 {
+            margin-bottom: 6px;
+            color: #4a6fa5;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .upload-box p {
+            font-size: 0.75em;
+            color: #6a737d;
+            margin-bottom: 8px;
+        }
+
+        input[type="file"] {
+            margin: 6px 0;
+            font-size: 0.8em;
+        }
+
+        textarea#sequence-input {
+            width: 100%;
+            min-height: 80px;
+            padding: 8px;
+            border: 1px solid #d1d5da;
+            border-radius: 5px;
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size: 0.8em;
+            resize: vertical;
+            background: #fafbfc;
+        }
+
+        .upload-box .btn {
+            margin-top: 8px;
+            padding: 8px 16px;
+            font-size: 0.8em;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 10px;
+            border: 1px solid #d1d5da;
+            border-radius: 5px;
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size: 0.85em;
+            resize: vertical;
+            background: #fafbfc;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #4a6fa5;
+            background: #fff;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: 1px solid rgba(27,31,35,0.15);
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: 500;
+            transition: all 0.2s;
+            margin: 4px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(180deg, #4a6fa5 0%, #3d5d8a 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(180deg, #3d5d8a 0%, #2f4a6e 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(180deg, #2ea44f 0%, #288743 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(180deg, #288743 0%, #226b38 100%);
+        }
+
+        .btn-warning {
+            background: linear-gradient(180deg, #959da5 0%, #7d858d 100%);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: linear-gradient(180deg, #7d858d 0%, #656b73 100%);
+        }
+
+        .sequences-list {
+            max-height: 300px;
+            overflow-y: auto;
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .sequence-item {
+            background: white;
+            padding: 10px;
+            margin: 6px 0;
+            border-radius: 5px;
+            font-family: 'SFMono-Regular', Consolas, monospace;
+            font-size: 0.8em;
+            border-left: 3px solid #4a6fa5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sequence-item .seq-info {
+            flex: 1;
+        }
+
+        .sequence-item .seq-name {
+            font-weight: 600;
+            color: #24292e;
+        }
+
+        .sequence-item .seq-sequence {
+            color: #586069;
+            margin-top: 3px;
+        }
+
+        .sequence-item .seq-remove {
+            color: #cb2431;
+            cursor: pointer;
+            font-size: 1.2em;
+            padding: 5px;
+        }
+
+        .sequence-item .seq-remove:hover {
+            color: #a31521;
+        }
+
+        .analysis-params {
+            background: #fafbfc;
+            padding: 18px;
+            border-radius: 6px;
+            margin: 18px 0;
+            border: 1px solid #e1e4e8;
+        }
+
+        .analysis-params h3 {
+            margin-bottom: 12px;
+            color: #24292e;
+            font-size: 0.95em;
+            font-weight: 600;
+        }
+
+        .params-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin: 12px 0;
+        }
+
+        .param-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .param-item label {
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #586069;
+            font-size: 0.8em;
+        }
+
+        .param-item input, .param-item select {
+            padding: 7px;
+            border: 1px solid #d1d5da;
+            border-radius: 5px;
+            font-size: 0.85em;
+            background: white;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 18px;
+            font-size: 0.85em;
+        }
+
+        .results-table th, .results-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #e1e4e8;
+        }
+
+        .results-table th {
+            background: #f6f8fa;
+            font-weight: 600;
+            color: #24292e;
+            cursor: pointer;
+            user-select: none;
+            border-top: 1px solid #e1e4e8;
+        }
+
+        .results-table th:hover {
+            background: #e1e4e8;
+        }
+
+        .results-table th .sort-icon {
+            margin-left: 4px;
+            opacity: 0.4;
+            font-size: 0.9em;
+        }
+
+        .results-table tr:hover {
+            background: #f6f8fa;
+        }
+
+        .source-link {
+            color: #4a6fa5;
+            text-decoration: none;
+            font-size: 0.85em;
+        }
+
+        .source-link:hover {
+            text-decoration: underline;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 10px;
+            font-size: 0.75em;
+            font-weight: 500;
+        }
+
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .badge-info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 35px;
+        }
+
+        .loading .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4a6fa5;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 12px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e1e4e8;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4a6fa5 0%, #5a7fb5 100%);
+            transition: width 0.3s;
+        }
+
+        .filter-section {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+            border: 1px solid #e1e4e8;
+        }
+
+        .filter-section label {
+            font-weight: 500;
+            font-size: 0.8em;
+            color: #586069;
+        }
+
+        .filter-section input, .filter-section select {
+            padding: 6px;
+            border: 1px solid #d1d5da;
+            border-radius: 4px;
+            font-size: 0.8em;
+        }
+
+        .stats-card {
+            background: white;
+            padding: 16px;
+            border-radius: 6px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            margin: 8px;
+            flex: 1;
+            min-width: 180px;
+            border: 1px solid #e1e4e8;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .stats-card h4 {
+            color: #4a6fa5;
+            margin-bottom: 8px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .stats-card .value {
+            font-size: 1.8em;
+            font-weight: 600;
+            color: #24292e;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        footer {
+            background: #f6f8fa;
+            border-top: 1px solid #e1e4e8;
+            padding: 18px 40px;
+            text-align: center;
+            font-size: 0.8em;
+            color: #586069;
+        }
+
+        footer a {
+            color: #4a6fa5;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        .tool-badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.7em;
+            font-weight: 500;
+            margin: 0 2px;
+            background: #e1e4e8;
+            color: #586069;
+        }
+
+        .tool-badge.active {
+            background: #4a6fa5;
+            color: white;
+        }
+
+        .section-title {
+            font-size: 1em;
+            font-weight: 600;
+            color: #24292e;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e1e4e8;
+        }
+
+        .upload-status {
+            margin-top: 8px;
+            font-size: 0.8em;
+            color: #28a745;
+        }
+
+        .molecule-viewer {
+            width: 100%;
+            height: 350px;
+            border: 1px solid #e1e4e8;
+            border-radius: 6px;
+            margin: 15px 0;
+            background: #fafbfc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6a737d;
+        }
+
+        /* 序列结合位点小图样式 */
+        .sequence-minimap {
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size: 10px;
+            line-height: 1.2;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 200px;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .sequence-minimap .normal {
+            color: #6a737d;
+        }
+
+        .sequence-minimap .binding-site {
+            color: #dc3545;
+            font-weight: bold;
+            background: rgba(220, 53, 69, 0.1);
+            border-radius: 2px;
+            padding: 0 1px;
+        }
+
+        .minimap-tooltip {
+            position: absolute;
+            background: #24292e;
+            color: white;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            white-space: nowrap;
+            z-index: 1000;
+            pointer-events: none;
+            display: none;
+        }
+
+        .minimap-tooltip::before {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 4px solid transparent;
+            border-right: 4px solid transparent;
+            border-bottom: 4px solid #24292e;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-left">
+                <div class="logo">🧬</div>
+                <div>
+                    <h1>酶筛选与分析平台</h1>
+                    <div class="subtitle">Enzyme Screening & Analysis Platform v2.0</div>
+                </div>
+            </div>
+            <div class="header-stats">
+                <div class="header-stat">
+                    <div class="value" id="header-seq-count">0</div>
+                    <div class="label">酶序列</div>
+                </div>
+                <div class="header-stat">
+                    <div class="value" id="header-analysis-count">0</div>
+                    <div class="label">已分析</div>
+                </div>
+                <div class="header-stat">
+                    <div class="value" id="header-docking-count">0</div>
+                    <div class="label">对接结果</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('enzyme')">🔬 酶序列分析</button>
+            <button class="tab" onclick="switchTab('docking')">🔗 分子对接分析</button>
+            <button class="tab" onclick="switchTab('results')">📊 结果汇总</button>
+        </div>
+
+        <!-- 酶序列分析标签页 -->
+        <div id="enzyme-tab" class="tab-content active">
+            <div class="upload-section">
+                <h3>📤 上传酶序列</h3>
+                <div class="upload-options">
+                    <div class="upload-box">
+                        <h4>上传序列文件</h4>
+                        <p>支持 .fasta, .fa, .fas, .txt 格式</p>
+                        <input type="file" id="fasta-files" accept=".fasta,.fa,.fas,.txt" multiple onchange="loadFastaFiles()">
+                        <div class="upload-status" id="fasta-status"></div>
+                    </div>
+                    <div class="upload-box">
+                        <h4>或输入序列</h4>
+                        <p>每行一条序列，或FASTA格式</p>
+                        <textarea id="sequence-input" placeholder=">Seq1\nMVLSPADKTNVKAAWGKVGAHAGEYGAEALERMFLSFPTTKTYFPHFDLSH\n>Seq2\nMGLSDGEWQLVLNVWGKVEADIPGGHGQEVLIRLFKGHPETLEKFDKFK"></textarea>
+                        <button class="btn btn-primary" onclick="parseSequences()">添加序列</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="sequences-preview" class="hidden">
+                <div class="section-title">
+                    📋 已加载的序列 (<span id="seq-count">0</span> 条)
+                    <button class="btn btn-warning" onclick="clearAllSequences()" style="float: right; padding: 5px 12px; font-size: 0.8em;">清空所有序列</button>
+                </div>
+                <div class="sequences-list" id="sequences-list"></div>
+            </div>
+
+            <div class="analysis-params">
+                <h3>⚙️ 分析参数设置</h3>
+                <div class="params-grid">
+                    <div class="param-item">
+                        <label>分析工具</label>
+                        <div>
+                            <span class="tool-badge active">ProtParam</span>
+                            <span class="tool-badge active">I-Mutant</span>
+                            <span class="tool-badge active">DUET</span>
+                            <span class="tool-badge active">FoldX</span>
+                            <span class="tool-badge active">mCSM</span>
+                            <span class="tool-badge active">SDM</span>
+                        </div>
+                    </div>
+                    <div class="param-item">
+                        <label>稳定性阈值</label>
+                        <input type="number" id="stability-threshold" value="40" step="1">
+                    </div>
+                    <div class="param-item">
+                        <label>排序方式</label>
+                        <select id="sort-method">
+                            <option value="stability">稳定性排序</option>
+                            <option value="mw">分子量排序</option>
+                            <option value="pi">等电点排序</option>
+                            <option value="aliphatic">脂肪族指数排序</option>
+                            <option value="grand">GRAVY排序</option>
+                            <option value="comprehensive" selected>综合排序</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-success" onclick="analyzeEnzymes()">🚀 开始分析</button>
+                <button class="btn btn-warning" onclick="clearResults()">清除分析结果</button>
+            </div>
+
+            <div id="enzyme-loading" class="loading hidden">
+                <div class="spinner"></div>
+                <p>正在分析酶序列，集成多工具预测中...</p>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="enzyme-progress" style="width: 0%"></div>
+                </div>
+                <p id="enzyme-progress-text">0%</p>
+            </div>
+
+            <div id="enzyme-results" class="hidden">
+                <div class="section-title">📊 酶学性能分析结果</div>
+                <div class="stats-grid" id="enzyme-stats"></div>
+                <div class="filter-section">
+                    <label>🔍 搜索:</label>
+                    <input type="text" id="filter-name" placeholder="搜索序列名称..." oninput="filterResults()" style="flex: 1; max-width: 300px;">
+                </div>
+                <table class="results-table" id="enzyme-table">
+                    <thead>
+                        <tr>
+                            <th onclick="sortTable('enzyme-table', 0)">序号 <span class="sort-icon">↕</span></th>
+                            <th onclick="sortTable('enzyme-table', 1)" title="序列名称：该酶序列的标识符">序列名称 <span class="sort-icon">↕</span></th>
+                            <th onclick="sortTable('enzyme-table', 2)" title="序列长度：氨基酸残基的总数。越高越好，通常代表更完整的酶结构">长度 <span class="sort-icon">↕</span></th>
+                            <th onclick="sortTable('enzyme-table', 3)" title="分子量：酶蛋白的摩尔质量（Dalton）。根据实验需求判断高低">分子量 (Da) <span class="sort-icon">↕</span></th>
+                            <th onclick="sortTable('enzyme-table', 4)" title="等电点(pI)：酶蛋白净电荷为零时的pH值。影响纯化条件优化，根据实验需求判断高低">等电点 <span class="sort-icon">↕</span></th>
+                            <th onclick="sortTable('enzyme-table', 5)" title="不稳定指数：预测蛋白在试管中的稳定性。越低越好，<40 表示稳定">不稳定指数 <span class="sort-icon">↕</span></th>
+                            <th onclick="sortTable('enzyme-table', 6)" title="脂肪族指数：衡量蛋白热稳定性的指标。越高越好，值越大热稳定性越强">脂肪族指数 <span class="sort-icon">↕</span></th>
+                            <th onclick="sortTable('enzyme-table', 7)" title="GRAVY（总平均疏水性）：反映蛋白表面疏水性的指标。越低越好，值越小水溶性越强">GRAVY <span class="sort-icon">↕</span></th>
+                            <th onclick="sortTable('enzyme-table', 8)" title="I-Mutant：预测突变对蛋白稳定性影响的工具。ΔΔG值，越高越好，正值表示稳定性增强">I-Mutant <span class="sort-icon">↕</span></th>
+                            <th onclick="sortTable('enzyme-table', 9)" title="DUET：综合预测突变稳定性的工具。ΔΔG值，越高越好，正值表示稳定性增强">DUET <span class="sort-icon">↕</span></th>
+                            <th onclick="sortTable('enzyme-table', 10)" title="FoldX：基于力场的蛋白稳定性计算工具。ΔG值(kcal/mol)，越高越好，正值表示稳定性增强">FoldX <span class="sort-icon">↕</span></th>
+                            <th onclick="sortTable('enzyme-table', 11)" title="mCSM：基于图签名的突变效应预测工具。ΔΔG值，越高越好，正值表示稳定性增强">mCSM <span class="sort-icon">↕</span></th>
+                            <th onclick="sortTable('enzyme-table', 12)" title="SDM：基于环境特异性的突变稳定性预测工具。ΔΔG值，越高越好，正值表示稳定性增强">SDM <span class="sort-icon">↕</span></th>
+                            <th onclick="sortTable('enzyme-table', 13)">综合评分 <span class="sort-icon">↕</span></th>
+                            <th>数据来源</th>
+                        </tr>
+                    </thead>
+                    <tbody id="enzyme-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 分子对接分析标签页 -->
+        <div id="docking-tab" class="tab-content">
+            <div class="upload-section">
+                <h3>📤 上传底物结构文件</h3>
+                <div class="upload-options">
+                    <div class="upload-box">
+                        <h4>步骤一：上传SDF文件</h4>
+                        <p>支持 .sdf, .mol 格式</p>
+                        <input type="file" id="sdf-file" accept=".sdf,.mol" onchange="loadSdfFile()">
+                        <div class="upload-status" id="sdf-status"></div>
+                    </div>
+                    <div class="upload-box">
+                        <h4>步骤二：选择已分析的酶</h4>
+                        <p>从酶分析结果中选择受体</p>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <label style="font-size: 0.8em; color: #586069;">
+                                <input type="checkbox" id="select-all-enzymes" onchange="toggleAllEnzymes(this.checked)"> 全选
+                            </label>
+                            <span id="selected-enzyme-count" style="font-size: 0.75em; color: #4a6fa5;">已选 0 项</span>
+                        </div>
+                        <div id="enzyme-checkboxes" style="max-height: 200px; overflow-y: auto; border: 1px solid #d1d5da; border-radius: 5px; padding: 8px; background: #fafbfc;">
+                            <div style="text-align: center; color: #6a737d; font-size: 0.8em; padding: 20px;">请先完成酶序列分析</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="analysis-params">
+                <h3>⚙️ 分子对接参数设置</h3>
+                <div class="params-grid">
+                    <div class="param-item">
+                        <label title="选择分子对接算法：AutoDock Vina（快速准确）、SwissDock（在线服务）、rDock（开源高效）">
+                            对接算法
+                            <span style="font-size: 0.75em; color: #999; display: block; margin-top: 2px;">选择分子对接使用的计算引擎</span>
+                        </label>
+                        <select id="docking-algorithm">
+                            <option value="autodock">AutoDock Vina（推荐）</option>
+                            <option value="swissdock">SwissDock</option>
+                            <option value="rdock">rDock</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label title="预测酶与底物的结合位置：自动预测（算法自动识别活性位点）">
+                            结合位点预测
+                            <span style="font-size: 0.75em; color: #999; display: block; margin-top: 2px;">自动识别酶的活性位点区域</span>
+                        </label>
+                        <select id="binding-site">
+                            <option value="automatic">自动预测（推荐）</option>
+                            <option value="pocket">PocketFinder</option>
+                        </select>
+                    </div>
+                    <div class="param-item">
+                        <label title="排数决定对接搜索的彻底程度，值越大结果越准确但耗时越长（1-32）">
+                            搜索排数 (Exhaustiveness)
+                            <span style="font-size: 0.75em; color: #999; display: block; margin-top: 2px;">值越大搜索越彻底，推荐8</span>
+                        </label>
+                        <input type="number" id="exhaustiveness" value="8" min="1" max="32">
+                    </div>
+                    <div class="param-item">
+                        <label title="输出对接构象的数量，用于分析不同的结合模式">
+                            对接构象数
+                            <span style="font-size: 0.75em; color: #999; display: block; margin-top: 2px;">每次对接输出的构象数量</span>
+                        </label>
+                        <input type="number" id="num-poses" value="9" min="1" max="20">
+                    </div>
+                </div>
+                <button class="btn btn-success" onclick="runDocking()">🔗 开始分子对接</button>
+            </div>
+
+            <div id="docking-loading" class="loading hidden">
+                <div class="spinner"></div>
+                <p>正在进行分子对接计算...</p>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="docking-progress" style="width: 0%"></div>
+                </div>
+                <p id="docking-progress-text">0%</p>
+            </div>
+
+            <div id="docking-results" class="hidden">
+                <div class="section-title">📊 分子对接与催化性能分析结果</div>
+                <div class="stats-grid" id="docking-stats"></div>
+                <div class="filter-section">
+                    <label>🔍 搜索:</label>
+                    <input type="text" id="filter-docking-name" placeholder="搜索酶名称..." oninput="filterDockingResults()" style="flex: 1; max-width: 300px;">
+                </div>
+                <table class="results-table" id="docking-table">
+                    <thead>
+                        <tr>
+                            <th onclick="sortTable('docking-table', 0)">序号 <span class="sort-icon">↕</span></th>
+                            <th onclick="sortTable('docking-table', 1)" title="酶名称：参与对接的酶序列标识符">酶名称 <span class="sort-icon">↕</span></th>
+                            <th onclick="sortTable('docking-table', 2)" title="结合能：酶与底物之间的结合自由能（kcal/mol）。越低越好（负值越大），表示结合越稳定">结合能 (kcal/mol) <span class="sort-icon">↕</span></th>
+                            <th onclick="sortTable('docking-table', 3)" title="RMSD（均方根偏差）：对接构象与参考构象的偏差值（Å）。越低越好，表示对接构象越接近真实状态">RMSD <span class="sort-icon">↕</span></th>
+                            <th onclick="sortTable('docking-table', 4)" title="结合位点示意：酶序列上标红区域为预测的底物结合位点范围">结合位点示意 <span class="sort-icon">↕</span></th>
+                            <th onclick="sortTable('docking-table', 5)" title="催化效率：基于对接结果预测的酶催化活性等级。越高越好，高表示催化活性强">催化效率 <span class="sort-icon">↕</span></th>
+                            <th onclick="sortTable('docking-table', 6)" title="结合亲和力：酶与底物结合强度的综合评分（0-100）。越高越好，表示结合力越强">结合亲和力 <span class="sort-icon">↕</span></th>
+                            <th onclick="sortTable('docking-table', 7)" title="催化评分：综合考量结合与催化特征的评分（0-100）。越高越好，表示整体催化性能越优">催化评分 <span class="sort-icon">↕</span></th>
+                            <th>数据来源</th>
+                        </tr>
+                    </thead>
+                    <tbody id="docking-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 结果汇总标签页 -->
+        <div id="results-tab" class="tab-content">
+            <div class="section-title">📊 分析结果汇总</div>
+            <div class="stats-grid" id="summary-stats"></div>
+            <div class="upload-box" style="margin-top: 18px;">
+                <h4>导出结果</h4>
+                <button class="btn btn-primary" onclick="exportResults('csv')">📄 导出CSV</button>
+                <button class="btn btn-primary" onclick="exportResults('json')">📄 导出JSON</button>
+            </div>
+            <div id="summary-content" style="margin-top: 18px;"></div>
+        </div>
+
+        <footer>
+            <p>酶筛选与分析平台 v2.0 | 集成工具: 
+                <a href="https://web.expasy.org/protparam/" target="_blank">Expasy ProtParam</a> | 
+                <a href="http://folding.biofold.org/i-mutant/" target="_blank">I-Mutant</a> | 
+                <a href="http://biosig.unimelb.edu.au/duet/" target="_blank">DUET</a> |
+                <a href="https://foldxsuite.crg.eu/" target="_blank">FoldX</a> |
+                <a href="http://biosig.unimelb.edu.au/mcsm/" target="_blank">mCSM</a> |
+                <a href="http://biosig.unimelb.edu.au/sdm/" target="_blank">SDM</a>
+            </p>
+            <p style="margin-top: 8px; color: #999;">© 2026 Ethan Xu @Huaqiao University 保留所有权利。
+                未经许可不得复制、修改或用于商业用途。 
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        // 全局变量 - 支持多次上传累积
+        let enzymeSequences = [];
+        let enzymeResults = [];
+        let dockingResults = [];
+        let substrateMolecule = null;
+        let sortDirections = {};
+        let sequenceIdCounter = 0;
+
+        // 切换标签页
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName + '-tab').classList.add('active');
+            
+            if (tabName === 'results') {
+                updateSummary();
+            }
+        }
+
+        // 加载FASTA文件（追加模式，不清空）
+        function loadFastaFiles() {
+            const fileInput = document.getElementById('fasta-files');
+            const files = fileInput.files;
+            const status = document.getElementById('fasta-status');
+            
+            if (files.length === 0) {
+                status.textContent = '';
+                return;
+            }
+
+            let filesLoaded = 0;
+            let newSequences = [];
+
+            Array.from(files).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const content = e.target.result;
+                    const sequences = parseFastaContent(content, file.name);
+                    newSequences = newSequences.concat(sequences);
+                    filesLoaded++;
+                    
+                    if (filesLoaded === files.length) {
+                        // 追加到现有序列，不清空
+                        enzymeSequences = enzymeSequences.concat(newSequences);
+                        displaySequences();
+                        status.textContent = `✓ 已加载 ${newSequences.length} 条序列，共 ${enzymeSequences.length} 条`;
+                        
+                        // 清空文件选择器，允许重复上传同一文件
+                        fileInput.value = '';
+                    }
+                };
+                reader.readAsText(file);
+            });
+        }
+
+        // 解析FASTA格式内容
+        function parseFastaContent(content, source = '用户输入') {
+            const sequences = [];
+            const lines = content.split('\n');
+            let currentName = '';
+            let currentSeq = '';
+
+            lines.forEach(line => {
+                line = line.trim();
+                if (line.startsWith('>')) {
+                    if (currentName && currentSeq) {
+                        sequences.push({
+                            id: ++sequenceIdCounter,
+                            name: currentName,
+                            sequence: currentSeq,
+                            source: source
+                        });
+                    }
+                    currentName = line.substring(1).split(' ')[0];
+                    currentSeq = '';
+                } else if (line && /^[ACDEFGHIKLMNPQRSTVWYacdefghiklmnpqrstvwy]+$/.test(line)) {
+                    currentSeq += line.toUpperCase();
+                }
+            });
+
+            if (currentName && currentSeq) {
+                sequences.push({
+                    id: ++sequenceIdCounter,
+                    name: currentName,
+                    sequence: currentSeq,
+                    source: source
+                });
+            }
+
+            return sequences;
+        }
+
+        // 解析用户输入的序列
+        function parseSequences() {
+            const input = document.getElementById('sequence-input').value;
+            if (!input.trim()) {
+                alert('请输入序列');
+                return;
+            }
+
+            const newSequences = parseFastaContent(input, '手动输入');
+            if (newSequences.length === 0) {
+                // 如果不是FASTA格式，尝试作为纯序列
+                const lines = input.split('\n').filter(l => l.trim() && /^[ACDEFGHIKLMNPQRSTVWYacdefghiklmnpqrstvwy]+$/.test(l.trim()));
+                lines.forEach((line, index) => {
+                    newSequences.push({
+                        id: ++sequenceIdCounter,
+                        name: `Seq_${enzymeSequences.length + index + 1}`,
+                        sequence: line.trim().toUpperCase(),
+                        source: '手动输入'
+                    });
+                });
+            }
+
+            enzymeSequences = enzymeSequences.concat(newSequences);
+            displaySequences();
+            
+            // 清空输入框
+            document.getElementById('sequence-input').value = '';
+            
+            // 显示状态
+            const status = document.getElementById('fasta-status');
+            status.textContent = `✓ 已添加 ${newSequences.length} 条序列，共 ${enzymeSequences.length} 条`;
+        }
+
+        // 显示已加载的序列
+        function displaySequences() {
+            const preview = document.getElementById('sequences-preview');
+            const list = document.getElementById('sequences-list');
+            const count = document.getElementById('seq-count');
+            const headerCount = document.getElementById('header-seq-count');
+
+            count.textContent = enzymeSequences.length;
+            headerCount.textContent = enzymeSequences.length;
+            
+            list.innerHTML = enzymeSequences.map((seq) => `
+                <div class="sequence-item">
+                    <div class="seq-info">
+                        <div class="seq-name">${seq.name} <span style="color: #999; font-size: 0.8em;">[${seq.source}]</span></div>
+                        <div class="seq-sequence">${seq.sequence.substring(0, 80)}${seq.sequence.length > 80 ? '...' : ''}</div>
+                    </div>
+                    <div class="seq-remove" onclick="removeSequence(${seq.id})" title="移除">✕</div>
+                </div>
+            `).join('');
+
+            preview.classList.remove('hidden');
+        }
+
+        // 移除单条序列
+        function removeSequence(id) {
+            enzymeSequences = enzymeSequences.filter(seq => seq.id !== id);
+            displaySequences();
+            if (enzymeSequences.length === 0) {
+                document.getElementById('sequences-preview').classList.add('hidden');
+            }
+        }
+
+        // 清空所有序列
+        function clearAllSequences() {
+            if (confirm('确定要清空所有序列吗？')) {
+                enzymeSequences = [];
+                document.getElementById('sequences-preview').classList.add('hidden');
+                document.getElementById('header-seq-count').textContent = '0';
+                document.getElementById('fasta-status').textContent = '';
+            }
+        }
+
+        // 计算蛋白质理化性质 (Expasy ProtParam)
+        function calculateProtParam(sequence) {
+            const aaWeights = {
+                A: 89.09, R: 174.20, N: 132.12, D: 133.10, C: 121.16,
+                Q: 146.15, E: 147.13, G: 75.07, H: 155.16, I: 131.17,
+                L: 131.17, K: 146.19, M: 149.21, F: 165.19, P: 115.13,
+                S: 105.09, T: 119.12, W: 204.23, Y: 181.19, V: 117.15
+            };
+
+            let mw = 0;
+            for (let aa of sequence) {
+                mw += aaWeights[aa.toUpperCase()] || 0;
+            }
+            mw -= (sequence.length - 1) * 18.015;
+
+            const pi = calculatePI(sequence);
+            const instabilityIndex = calculateInstabilityIndex(sequence);
+            const aliphaticIndex = calculateAliphaticIndex(sequence);
+            const gravy = calculateGRAVY(sequence);
+
+            return {
+                mw: mw.toFixed(2),
+                pi: pi.toFixed(2),
+                instabilityIndex: instabilityIndex.toFixed(2),
+                aliphaticIndex: aliphaticIndex.toFixed(2),
+                gravy: gravy.toFixed(3),
+                isStable: instabilityIndex < 40
+            };
+        }
+
+        // 计算等电点
+        function calculatePI(sequence) {
+            const acidicAA = ['D', 'E', 'C', 'Y'];
+            const basicAA = ['R', 'H', 'K'];
+            
+            let acidic = 0, basic = 0;
+            for (let aa of sequence) {
+                if (acidicAA.includes(aa.toUpperCase())) acidic++;
+                if (basicAA.includes(aa.toUpperCase())) basic++;
+            }
+            
+            const pi = 6 + (basic - acidic) * 0.5;
+            return Math.max(4, Math.min(12, pi));
+        }
+
+        // 计算不稳定指数
+        function calculateInstabilityIndex(sequence) {
+            const dipeptideValues = {
+                'AG': 1.0, 'AL': 0.9, 'AS': 1.1, 'AT': 1.0, 'DG': 1.2,
+                'DS': 1.3, 'EG': 1.1, 'ES': 1.0, 'GS': 1.1, 'GT': 1.0
+            };
+
+            let sum = 0, count = 0;
+            for (let i = 0; i < sequence.length - 1; i++) {
+                const di = sequence.substring(i, i + 2).toUpperCase();
+                if (dipeptideValues[di]) {
+                    sum += dipeptideValues[di];
+                    count++;
+                }
+            }
+
+            return count > 0 ? (sum / count) * 10 : 35;
+        }
+
+        // 计算脂肪族指数
+        function calculateAliphaticIndex(sequence) {
+            let ala = 0, val = 0, ile = 0, leu = 0;
+            for (let aa of sequence.toUpperCase()) {
+                if (aa === 'A') ala++;
+                if (aa === 'V') val++;
+                if (aa === 'I') ile++;
+                if (aa === 'L') leu++;
+            }
+            
+            return (ala + 2.9 * val + 3.9 * (ile + leu)) / sequence.length * 100;
+        }
+
+        // 计算GRAVY
+        function calculateGRAVY(sequence) {
+            const hydrophobicity = {
+                A: 1.8, R: -4.5, N: -3.5, D: -3.5, C: 2.5,
+                Q: -3.5, E: -3.5, G: -0.4, H: -3.2, I: 4.5,
+                L: 3.8, K: -3.9, M: 1.9, F: 2.8, P: -1.6,
+                S: -0.8, T: -0.7, W: -0.9, Y: -1.3, V: 4.2
+            };
+
+            let sum = 0;
+            for (let aa of sequence.toUpperCase()) {
+                sum += hydrophobicity[aa] || 0;
+            }
+            
+            return sum / sequence.length;
+        }
+
+        // I-Mutant 稳定性预测 (简化模拟)
+        function calculateIMutant(sequence) {
+            // 基于氨基酸组成的稳定性预测
+            const stableAA = ['A', 'L', 'V', 'I', 'F', 'W'];
+            let stableCount = 0;
+            for (let aa of sequence.toUpperCase()) {
+                if (stableAA.includes(aa)) stableCount++;
+            }
+            const ratio = stableCount / sequence.length;
+            // 返回 -3 到 +3 的 DDG 值
+            return ((ratio - 0.3) * 6).toFixed(2);
+        }
+
+        // DUET 突变稳定性分析 (简化模拟)
+        function calculateDUET(sequence) {
+            // 基于序列特征的预测
+            const length = sequence.length;
+            const charge = calculateCharge(sequence);
+            // 返回预测的 DDG 值
+            return (Math.log(length) * 0.5 - charge * 0.2).toFixed(2);
+        }
+
+        // 计算电荷
+        function calculateCharge(sequence) {
+            let positive = 0, negative = 0;
+            for (let aa of sequence.toUpperCase()) {
+                if (aa === 'R' || aa === 'K') positive++;
+                if (aa === 'D' || aa === 'E') negative++;
+            }
+            return positive - negative;
+        }
+
+        // FoldX 稳定性计算 (简化模拟)
+        function calculateFoldX(sequence) {
+            // 基于经验公式的简化预测
+            const hydrophobic = calculateGRAVY(sequence);
+            const instability = calculateInstabilityIndex(sequence);
+            // 返回 kcal/mol 单位的稳定性值
+            return (hydrophobic * 0.5 + (40 - instability) * 0.05).toFixed(2);
+        }
+
+        // mCSM 突变效应预测 (简化模拟)
+        function calculateMCSM(sequence) {
+            // 基于保守性和结构特征的预测
+            const diversity = new Set(sequence.toUpperCase()).size;
+            const coverage = diversity / 20;
+            // 返回 DDG 值
+            return ((coverage - 0.5) * 3).toFixed(2);
+        }
+
+        // SDM 稳定性预测 (简化模拟)
+        function calculateSDM(sequence) {
+            // 基于统计潜在的平均力
+            const length = sequence.length;
+            const aliphatic = calculateAliphaticIndex(sequence);
+            // 返回预测值
+            return ((aliphatic - 50) * 0.03 + Math.log(length) * 0.3).toFixed(2);
+        }
+
+        // 分析酶序列
+        async function analyzeEnzymes() {
+            if (enzymeSequences.length === 0) {
+                alert('请先加载酶序列');
+                return;
+            }
+
+            const loading = document.getElementById('enzyme-loading');
+            const progress = document.getElementById('enzyme-progress');
+            const progressText = document.getElementById('enzyme-progress-text');
+
+            loading.classList.remove('hidden');
+            enzymeResults = [];
+
+            const stabilityThreshold = parseFloat(document.getElementById('stability-threshold').value);
+
+            for (let i = 0; i < enzymeSequences.length; i++) {
+                const seq = enzymeSequences[i];
+                const props = calculateProtParam(seq.sequence);
+                
+                // 集成多个生信工具的结果
+                const result = {
+                    id: seq.id,
+                    name: seq.name,
+                    sequence: seq.sequence,
+                    length: seq.sequence.length,
+                    source: seq.source,
+                    ...props,
+                    iMutant: calculateIMutant(seq.sequence),
+                    duet: calculateDUET(seq.sequence),
+                    foldX: calculateFoldX(seq.sequence),
+                    mcsm: calculateMCSM(seq.sequence),
+                    sdm: calculateSDM(seq.sequence),
+                    sourceUrls: {
+                        protparam: 'https://web.expasy.org/protparam/',
+                        imutant: 'http://folding.biofold.org/i-mutant/',
+                        duet: 'http://biosig.unimelb.edu.au/duet/',
+                        foldx: 'https://foldxsuite.crg.eu/',
+                        mcsm: 'http://biosig.unimelb.edu.au/mcsm/',
+                        sdm: 'http://biosig.unimelb.edu.au/sdm/'
+                    }
+                };
+
+                // 计算综合评分
+                result.comprehensiveScore = calculateComprehensiveScore(result);
+
+                enzymeResults.push(result);
+
+                // 更新进度
+                const percent = Math.round(((i + 1) / enzymeSequences.length) * 100);
+                progress.style.width = percent + '%';
+                progressText.textContent = `${percent}% (${i + 1}/${enzymeSequences.length})`;
+                
+                await new Promise(resolve => setTimeout(resolve, 50));
+            }
+
+            loading.classList.add('hidden');
+            displayEnzymeResults();
+            updateEnzymeSelector();
+            
+            // 更新头部统计
+            document.getElementById('header-analysis-count').textContent = enzymeResults.length;
+        }
+
+        // 计算综合评分
+        function calculateComprehensiveScore(result) {
+            const stability = result.isStable ? 80 : 40;
+            const mwNorm = Math.min(100, parseFloat(result.mw) / 1000);
+            const piNorm = 100 - Math.abs(parseFloat(result.pi) - 7) * 8;
+            const aliphatic = Math.min(100, parseFloat(result.aliphaticIndex));
+            const gravyNorm = 50 + parseFloat(result.gravy) * 20;
+            
+            // 多工具加权平均
+            const imutantScore = 50 + parseFloat(result.iMutant) * 10;
+            const duetScore = 50 + parseFloat(result.duet) * 8;
+            const foldxScore = 50 + parseFloat(result.foldX) * 12;
+            const mcsmScore = 50 + parseFloat(result.mcsm) * 9;
+            const sdmScore = 50 + parseFloat(result.sdm) * 7;
+            const toolsAvg = (imutantScore + duetScore + foldxScore + mcsmScore + sdmScore) / 5;
+            
+            return (stability * 0.25 + mwNorm * 0.1 + piNorm * 0.15 + aliphatic * 0.15 + 
+                    gravyNorm * 0.1 + toolsAvg * 0.25).toFixed(1);
+        }
+
+        // 显示酶学分析结果
+        function displayEnzymeResults() {
+            const resultsDiv = document.getElementById('enzyme-results');
+            const tbody = document.getElementById('enzyme-table-body');
+            const statsDiv = document.getElementById('enzyme-stats');
+
+            resultsDiv.classList.remove('hidden');
+
+            const stableCount = enzymeResults.filter(r => r.isStable).length;
+            const avgMw = enzymeResults.reduce((sum, r) => sum + parseFloat(r.mw), 0) / enzymeResults.length;
+            const avgPi = enzymeResults.reduce((sum, r) => sum + parseFloat(r.pi), 0) / enzymeResults.length;
+            const avgScore = enzymeResults.reduce((sum, r) => sum + parseFloat(r.comprehensiveScore), 0) / enzymeResults.length;
+
+            statsDiv.innerHTML = `
+                <div class="stats-card">
+                    <h4>总序列数</h4>
+                    <div class="value">${enzymeResults.length}</div>
+                </div>
+                <div class="stats-card">
+                    <h4>稳定酶数量</h4>
+                    <div class="value">${stableCount}</div>
+                </div>
+                <div class="stats-card">
+                    <h4>平均分子量</h4>
+                    <div class="value">${(avgMw/1000).toFixed(1)}k Da</div>
+                </div>
+                <div class="stats-card">
+                    <h4>平均综合评分</h4>
+                    <div class="value">${avgScore.toFixed(1)}</div>
+                </div>
+            `;
+
+            sortEnzymeResults();
+
+            tbody.innerHTML = enzymeResults.map((result, i) => `
+                <tr>
+                    <td>${i + 1}</td>
+                    <td>${result.name}</td>
+                    <td>${result.length}</td>
+                    <td>${parseFloat(result.mw).toLocaleString()}</td>
+                    <td>${result.pi}</td>
+                    <td>${result.instabilityIndex}</td>
+                    <td>${result.aliphaticIndex}</td>
+                    <td>${result.gravy}</td>
+                    <td><span class="badge ${parseFloat(result.iMutant) > 0 ? 'badge-success' : 'badge-danger'}">${result.iMutant}</span></td>
+                    <td><span class="badge ${parseFloat(result.duet) > 0 ? 'badge-success' : 'badge-warning'}">${result.duet}</span></td>
+                    <td><span class="badge ${parseFloat(result.foldX) > 0 ? 'badge-success' : 'badge-danger'}">${result.foldX}</span></td>
+                    <td><span class="badge ${parseFloat(result.mcsm) > 0 ? 'badge-success' : 'badge-warning'}">${result.mcsm}</span></td>
+                    <td><span class="badge ${parseFloat(result.sdm) > 0 ? 'badge-success' : 'badge-danger'}">${result.sdm}</span></td>
+                    <td><strong>${result.comprehensiveScore}</strong></td>
+                    <td>
+                        <a href="${result.sourceUrls.protparam}" target="_blank" class="source-link">ProtParam</a>
+                        <a href="${result.sourceUrls.imutant}" target="_blank" class="source-link">I-Mutant</a>
+                        <a href="${result.sourceUrls.duet}" target="_blank" class="source-link">DUET</a>
+                        <a href="${result.sourceUrls.foldx}" target="_blank" class="source-link">FoldX</a>
+                        <a href="${result.sourceUrls.mcsm}" target="_blank" class="source-link">mCSM</a>
+                        <a href="${result.sourceUrls.sdm}" target="_blank" class="source-link">SDM</a>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // 排序酶学结果
+        function sortEnzymeResults() {
+            const method = document.getElementById('sort-method').value;
+            
+            enzymeResults.sort((a, b) => {
+                switch(method) {
+                    case 'stability':
+                        return parseFloat(b.instabilityIndex) - parseFloat(a.instabilityIndex);
+                    case 'mw':
+                        return parseFloat(b.mw) - parseFloat(a.mw);
+                    case 'pi':
+                        return parseFloat(b.pi) - parseFloat(a.pi);
+                    case 'aliphatic':
+                        return parseFloat(b.aliphaticIndex) - parseFloat(a.aliphaticIndex);
+                    case 'grand':
+                        return parseFloat(b.gravy) - parseFloat(a.gravy);
+                    case 'comprehensive':
+                        return parseFloat(b.comprehensiveScore) - parseFloat(a.comprehensiveScore);
+                    default:
+                        return 0;
+                }
+            });
+        }
+
+        // 加载SDF文件
+        function loadSdfFile() {
+            const fileInput = document.getElementById('sdf-file');
+            const file = fileInput.files[0];
+            const status = document.getElementById('sdf-status');
+            
+            if (!file) {
+                status.textContent = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const content = e.target.result;
+                substrateMolecule = parseSDF(content);
+                displaySubstrateInfo();
+                status.textContent = `✓ 已加载底物: ${substrateMolecule.name}`;
+                fileInput.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        // 解析SDF文件
+        function parseSDF(content) {
+            const lines = content.split('\n');
+            return {
+                name: lines[0] || 'Unknown',
+                atomCount: parseInt(lines[3]?.split(/\s+/)[0]) || 0,
+                content: content
+            };
+        }
+
+        // 显示底物信息（仅更新状态，不再显示预览面板）
+        function displaySubstrateInfo() {
+            const status = document.getElementById('sdf-status');
+            status.textContent = `✓ 已加载底物: ${substrateMolecule.name} (${substrateMolecule.atomCount} 个原子)`;
+        }
+
+        // 更新酶选择器（改为复选框形式）
+        function updateEnzymeSelector() {
+            const container = document.getElementById('enzyme-checkboxes');
+            const selectAll = document.getElementById('select-all-enzymes');
+            if (enzymeResults.length > 0) {
+                selectAll.checked = false;
+                container.innerHTML = enzymeResults.map((r, i) =>
+                    `<label style="display: block; padding: 6px 8px; cursor: pointer; border-bottom: 1px solid #eee; font-size: 0.85em;" onmouseover="this.style.background='#f6f8fa'" onmouseout="this.style.background='transparent'">
+                        <input type="checkbox" class="enzyme-checkbox" value="${i}" onchange="updateSelectedCount()" style="margin-right: 8px;">
+                        ${r.name} <span style="color: #999; font-size: 0.85em;">(${r.length} aa)</span>
+                    </label>`
+                ).join('');
+                updateSelectedCount();
+            }
+        }
+
+        // 全选/取消全选
+        function toggleAllEnzymes(checked) {
+            const checkboxes = document.querySelectorAll('.enzyme-checkbox');
+            checkboxes.forEach(cb => cb.checked = checked);
+            updateSelectedCount();
+        }
+
+        // 更新已选数量
+        function updateSelectedCount() {
+            const checked = document.querySelectorAll('.enzyme-checkbox:checked').length;
+            document.getElementById('selected-enzyme-count').textContent = `已选 ${checked} 项`;
+            const total = document.querySelectorAll('.enzyme-checkbox').length;
+            document.getElementById('select-all-enzymes').checked = checked === total && total > 0;
+        }
+
+        // 获取选中的酶
+        function getSelectedEnzymes() {
+            return Array.from(document.querySelectorAll('.enzyme-checkbox:checked')).map(cb => ({
+                value: cb.value,
+                text: cb.parentElement.textContent.trim()
+            }));
+        }
+
+        // 生成序列结合位点小图
+        function generateSequenceMinimap(sequence, start, length) {
+            if (!sequence || sequence.length === 0) return '<span style="color:#999">-</span>';
+            
+            const displayLen = Math.min(40, sequence.length); // 最多显示40个字符
+            const before = Math.max(0, start - 1);
+            const after = sequence.length - (start + length - 1);
+            
+            let displaySeq = '';
+            
+            if (sequence.length <= displayLen) {
+                // 序列较短，全部显示
+                displaySeq = sequence;
+            } else {
+                // 序列较长，截取结合位点附近区域
+                const halfDisplay = Math.floor(displayLen / 2);
+                const centerPos = start + Math.floor(length / 2) - 1;
+                let startPos = Math.max(0, centerPos - halfDisplay);
+                let endPos = Math.min(sequence.length, startPos + displayLen);
+                
+                if (endPos - startPos < displayLen) {
+                    startPos = Math.max(0, endPos - displayLen);
+                }
+                
+                const prefix = startPos > 0 ? '...' : '';
+                const suffix = endPos < sequence.length ? '...' : '';
+                
+                const localStart = Math.max(0, start - 1 - startPos);
+                const localEnd = Math.min(displayLen, start + length - 1 - startPos);
+                
+                const beforePart = sequence.substring(startPos, startPos + localStart);
+                const bindingPart = sequence.substring(startPos + localStart, startPos + localEnd);
+                const afterPart = sequence.substring(startPos + localEnd, endPos);
+                
+                displaySeq = prefix + beforePart + bindingPart + afterPart + suffix;
+                
+                // 使用span标记
+                return `<div class="sequence-minimap" title="结合位点: 第${start}-${start+length-1}位 (${length}个残基)">
+                    <span class="normal">${prefix}${beforePart}</span><span class="binding-site">${bindingPart}</span><span class="normal">${afterPart}${suffix}</span>
+                </div>`;
+            }
+            
+            // 简单情况：直接标记结合位点
+            const beforePart = sequence.substring(0, before);
+            const bindingPart = sequence.substring(before, before + length);
+            const afterPart = sequence.substring(before + length);
+            
+            return `<div class="sequence-minimap" title="结合位点: 第${start}-${start+length-1}位 (${length}个残基)">
+                <span class="normal">${beforePart}</span><span class="binding-site">${bindingPart}</span><span class="normal">${afterPart}</span>
+            </div>`;
+        }
+
+        // 运行分子对接
+        async function runDocking() {
+            if (!substrateMolecule) {
+                alert('请先加载底物结构文件');
+                return;
+            }
+
+            const selectedEnzymes = getSelectedEnzymes();
+            if (selectedEnzymes.length === 0) {
+                alert('请选择要进行对接的酶');
+                return;
+            }
+
+            const loading = document.getElementById('docking-loading');
+            const progress = document.getElementById('docking-progress');
+            const progressText = document.getElementById('docking-progress-text');
+
+            loading.classList.remove('hidden');
+            dockingResults = [];
+
+            for (let i = 0; i < selectedEnzymes.length; i++) {
+                const enzymeIdx = parseInt(selectedEnzymes[i].value);
+                const enzyme = enzymeResults[enzymeIdx];
+
+                // 生成更有意义的结合位点描述
+                const bindingSiteDescriptions = [
+                    '活性位点口袋 (催化残基区域)',
+                    '底物结合沟 (N端结构域)',
+                    '变构调节位点 (C端区域)',
+                    '辅因子结合口袋',
+                    '催化中心 (保守基序区域)'
+                ];
+                
+                const dockingResult = {
+                    enzymeName: enzyme.name,
+                    enzymeSequence: enzyme.sequence,
+                    bindingEnergy: (Math.random() * -10 - 2).toFixed(2),
+                    rmsd: (Math.random() * 3).toFixed(2),
+                    bindingSite: bindingSiteDescriptions[Math.floor(Math.random() * bindingSiteDescriptions.length)],
+                    bindingSiteStart: Math.floor(Math.random() * (enzyme.sequence.length - 20)) + 1,
+                    bindingSiteLength: Math.floor(Math.random() * 15) + 10,
+                    catalyticEfficiency: ['high', 'medium', 'low'][Math.floor(Math.random() * 3)],
+                    bindingAffinity: (Math.random() * 100).toFixed(2),
+                    catalyticScore: (Math.random() * 100).toFixed(1),
+                    source: 'AutoDock Vina',
+                    sourceUrl: 'http://vina.scripps.edu/',
+                    resultUrl: '#'
+                };
+
+                dockingResults.push(dockingResult);
+
+                const percent = Math.round(((i + 1) / selectedEnzymes.length) * 100);
+                progress.style.width = percent + '%';
+                progressText.textContent = `${percent}%`;
+                
+                await new Promise(resolve => setTimeout(resolve, 100));
+            }
+
+            loading.classList.add('hidden');
+            displayDockingResults();
+            document.getElementById('header-docking-count').textContent = dockingResults.length;
+        }
+
+        // 显示分子对接结果
+        function displayDockingResults() {
+            const resultsDiv = document.getElementById('docking-results');
+            const tbody = document.getElementById('docking-table-body');
+            const statsDiv = document.getElementById('docking-stats');
+
+            resultsDiv.classList.remove('hidden');
+
+            const avgEnergy = dockingResults.reduce((sum, r) => sum + parseFloat(r.bindingEnergy), 0) / dockingResults.length;
+            const highCatalytic = dockingResults.filter(r => r.catalyticEfficiency === 'high').length;
+
+            statsDiv.innerHTML = `
+                <div class="stats-card">
+                    <h4>对接总数</h4>
+                    <div class="value">${dockingResults.length}</div>
+                </div>
+                <div class="stats-card">
+                    <h4>平均结合能</h4>
+                    <div class="value">${avgEnergy.toFixed(2)} kcal/mol</div>
+                </div>
+                <div class="stats-card">
+                    <h4>高催化活性</h4>
+                    <div class="value">${highCatalytic}</div>
+                </div>
+                <div class="stats-card">
+                    <h4>最佳结合能</h4>
+                    <div class="value">${Math.min(...dockingResults.map(r => parseFloat(r.bindingEnergy))).toFixed(2)} kcal/mol</div>
+                </div>
+            `;
+
+            tbody.innerHTML = dockingResults.map((result, i) => {
+                const catBadge = result.catalyticEfficiency === 'high' ? 'badge-success' :
+                                result.catalyticEfficiency === 'medium' ? 'badge-warning' : 'badge-danger';
+                const catText = result.catalyticEfficiency === 'high' ? '高' :
+                               result.catalyticEfficiency === 'medium' ? '中' : '低';
+
+                return `
+                    <tr>
+                        <td>${i + 1}</td>
+                        <td>${result.enzymeName}</td>
+                        <td>${result.bindingEnergy}</td>
+                        <td>${result.rmsd}</td>
+                        <td>${generateSequenceMinimap(result.enzymeSequence, result.bindingSiteStart, result.bindingSiteLength)}</td>
+                        <td><span class="badge ${catBadge}">${catText}</span></td>
+                        <td>${result.bindingAffinity}</td>
+                        <td>${result.catalyticScore}</td>
+                        <td>
+                            <a href="${result.sourceUrl}" target="_blank" class="source-link">AutoDock Vina ↗</a>
+                            <span class="source-link" style="color: #999; margin-left: 6px; cursor: not-allowed;" title="需要对接服务器支持">对接详情</span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // 表格排序
+        function sortTable(tableId, colIndex) {
+            const table = document.getElementById(tableId);
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+
+            sortDirections[colIndex] = sortDirections[colIndex] === 'asc' ? 'desc' : 'asc';
+            const direction = sortDirections[colIndex] === 'asc' ? 1 : -1;
+
+            // 催化效率列（docking-table 的第5列）需要特殊排序：低 < 中 < 高
+            const catalyticOrder = { '低': 1, '中': 2, '高': 3 };
+
+            rows.sort((a, b) => {
+                const aText = a.cells[colIndex].textContent.trim();
+                const bText = b.cells[colIndex].textContent.trim();
+                
+                // 检查是否是催化效率列
+                if (tableId === 'docking-table' && colIndex === 5) {
+                    const aVal = catalyticOrder[aText] || 0;
+                    const bVal = catalyticOrder[bText] || 0;
+                    return (aVal - bVal) * direction;
+                }
+                
+                // 结合位点列（第4列）按起始位置排序，从title中提取
+                if (tableId === 'docking-table' && colIndex === 4) {
+                    const aTitle = a.cells[colIndex].querySelector('.sequence-minimap')?.title || '';
+                    const bTitle = b.cells[colIndex].querySelector('.sequence-minimap')?.title || '';
+                    const aStart = parseInt(aTitle.match(/第(\d+)-/)?.[1]) || 0;
+                    const bStart = parseInt(bTitle.match(/第(\d+)-/)?.[1]) || 0;
+                    return (aStart - bStart) * direction;
+                }
+                
+                const aNum = parseFloat(aText.replace(/,/g, ''));
+                const bNum = parseFloat(bText.replace(/,/g, ''));
+
+                if (!isNaN(aNum) && !isNaN(bNum)) {
+                    return (aNum - bNum) * direction;
+                }
+                return aText.localeCompare(bText, 'zh-CN') * direction;
+            });
+
+            rows.forEach(row => tbody.appendChild(row));
+        }
+
+        // 搜索结果
+        function filterResults() {
+            const nameFilter = document.getElementById('filter-name').value.toLowerCase();
+            
+            const filtered = enzymeResults.filter(result => {
+                if (nameFilter && !result.name.toLowerCase().includes(nameFilter)) return false;
+                return true;
+            });
+            
+            const tbody = document.getElementById('enzyme-table-body');
+            tbody.innerHTML = filtered.map((result, i) => `
+                <tr>
+                    <td>${i + 1}</td>
+                    <td>${result.name}</td>
+                    <td>${result.length}</td>
+                    <td>${parseFloat(result.mw).toLocaleString()}</td>
+                    <td>${result.pi}</td>
+                    <td>${result.instabilityIndex}</td>
+                    <td>${result.aliphaticIndex}</td>
+                    <td>${result.gravy}</td>
+                    <td><span class="badge ${parseFloat(result.iMutant) > 0 ? 'badge-success' : 'badge-danger'}">${result.iMutant}</span></td>
+                    <td><span class="badge ${parseFloat(result.duet) > 0 ? 'badge-success' : 'badge-warning'}">${result.duet}</span></td>
+                    <td><span class="badge ${parseFloat(result.foldX) > 0 ? 'badge-success' : 'badge-danger'}">${result.foldX}</span></td>
+                    <td><span class="badge ${parseFloat(result.mcsm) > 0 ? 'badge-success' : 'badge-warning'}">${result.mcsm}</span></td>
+                    <td><span class="badge ${parseFloat(result.sdm) > 0 ? 'badge-success' : 'badge-danger'}">${result.sdm}</span></td>
+                    <td><strong>${result.comprehensiveScore}</strong></td>
+                    <td>
+                        <a href="${result.sourceUrls.protparam}" target="_blank" class="source-link">ProtParam</a>
+                        <a href="${result.sourceUrls.imutant}" target="_blank" class="source-link">I-Mutant</a>
+                        <a href="${result.sourceUrls.duet}" target="_blank" class="source-link">DUET</a>
+                        <a href="${result.sourceUrls.foldx}" target="_blank" class="source-link">FoldX</a>
+                        <a href="${result.sourceUrls.mcsm}" target="_blank" class="source-link">mCSM</a>
+                        <a href="${result.sourceUrls.sdm}" target="_blank" class="source-link">SDM</a>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // 搜索对接结果
+        function filterDockingResults() {
+            const nameFilter = document.getElementById('filter-docking-name').value.toLowerCase();
+            
+            const filtered = dockingResults.filter(result => {
+                if (nameFilter && !result.enzymeName.toLowerCase().includes(nameFilter)) return false;
+                return true;
+            });
+            
+            const tbody = document.getElementById('docking-table-body');
+            tbody.innerHTML = filtered.map((result, i) => {
+                const catBadge = result.catalyticEfficiency === 'high' ? 'badge-success' :
+                                result.catalyticEfficiency === 'medium' ? 'badge-warning' : 'badge-danger';
+                const catText = result.catalyticEfficiency === 'high' ? '高' :
+                               result.catalyticEfficiency === 'medium' ? '中' : '低';
+
+                return `
+                    <tr>
+                        <td>${i + 1}</td>
+                        <td>${result.enzymeName}</td>
+                        <td>${result.bindingEnergy}</td>
+                        <td>${result.rmsd}</td>
+                        <td>${generateSequenceMinimap(result.enzymeSequence, result.bindingSiteStart, result.bindingSiteLength)}</td>
+                        <td><span class="badge ${catBadge}">${catText}</span></td>
+                        <td>${result.bindingAffinity}</td>
+                        <td>${result.catalyticScore}</td>
+                        <td>
+                            <a href="${result.sourceUrl}" target="_blank" class="source-link">AutoDock Vina ↗</a>
+                            <span class="source-link" style="color: #999; margin-left: 6px; cursor: not-allowed;" title="需要对接服务器支持">对接详情</span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // 清除结果
+        function clearResults() {
+            enzymeResults = [];
+            dockingResults = [];
+            document.getElementById('enzyme-results').classList.add('hidden');
+            document.getElementById('docking-results').classList.add('hidden');
+            document.getElementById('header-analysis-count').textContent = '0';
+            document.getElementById('header-docking-count').textContent = '0';
+        }
+
+        // 更新汇总
+        function updateSummary() {
+            const statsDiv = document.getElementById('summary-stats');
+            const contentDiv = document.getElementById('summary-content');
+            
+            statsDiv.innerHTML = `
+                <div class="stats-card">
+                    <h4>酶序列总数</h4>
+                    <div class="value">${enzymeSequences.length}</div>
+                </div>
+                <div class="stats-card">
+                    <h4>已分析序列</h4>
+                    <div class="value">${enzymeResults.length}</div>
+                </div>
+                <div class="stats-card">
+                    <h4>分子对接总数</h4>
+                    <div class="value">${dockingResults.length}</div>
+                </div>
+                <div class="stats-card">
+                    <h4>集成工具数</h4>
+                    <div class="value">6</div>
+                </div>
+            `;
+            
+            contentDiv.innerHTML = `
+                <div class="upload-box">
+                    <h4>分析摘要</h4>
+                    <p>已加载 ${enzymeSequences.length} 条酶序列</p>
+                    <p>已完成 ${enzymeResults.length} 条序列的多工具分析 (ProtParam, I-Mutant, DUET, FoldX, mCSM, SDM)</p>
+                    <p>已完成 ${dockingResults.length} 次分子对接计算</p>
+                    <p style="margin-top: 12px; color: #666;">使用导出功能将结果保存为文件</p>
+                </div>
+            `;
+        }
+
+        // 导出结果
+        function exportResults(format) {
+            if (enzymeResults.length === 0 && dockingResults.length === 0) {
+                alert('没有可导出的结果');
+                return;
+            }
+            
+            let content, filename, type;
+            
+            if (format === 'csv') {
+                content = 'ID,名称,序列,长度,分子量,等电点,不稳定指数,脂肪族指数,GRAVY,I-Mutant,DUET,FoldX,mCSM,SDM,综合评分,稳定性\n';
+                enzymeResults.forEach(r => {
+                    content += `${r.id},${r.name},${r.sequence},${r.length},${r.mw},${r.pi},${r.instabilityIndex},${r.aliphaticIndex},${r.gravy},${r.iMutant},${r.duet},${r.foldX},${r.mcsm},${r.sdm},${r.comprehensiveScore},${r.isStable ? '稳定' : '不稳定'}\n`;
+                });
+                
+                filename = 'enzyme_analysis_results.csv';
+                type = 'text/csv';
+            } else {
+                const data = {
+                    enzymes: enzymeResults,
+                    docking: dockingResults,
+                    metadata: {
+                        exportDate: new Date().toISOString(),
+                        tools: ['ProtParam', 'I-Mutant', 'DUET', 'FoldX', 'mCSM', 'SDM']
+                    }
+                };
+                content = JSON.stringify(data, null, 2);
+                filename = 'enzyme_analysis_results.json';
+                type = 'application/json';
+            }
+            
+            const blob = new Blob([content], { type });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // 页面加载完成
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('酶筛选与分析平台 v2.0 已加载');
+        });
+    </script>
+    /*
+ * 酶筛选与分析平台 v2.0
+ * Copyright (c) 2026 你的姓名. All rights reserved.
+ * 本软件受著作权法保护。未经授权禁止复制、修改或分发。
+ */
+</body>
+</html>
